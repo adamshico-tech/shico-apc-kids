@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SHICO KIDS ABC - تعلّم الحروف الإنجليزية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      font-family: 'Cairo', sans-serif;
+      min-height: 100vh;
+      background: #efe7d8;
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+    .font-kids { font-family: 'Fredoka', sans-serif; }
+    .paper-stage {
+      position: relative;
+      width: 100%;
+      max-width: 980px;
+      margin: 28px auto;
+      padding: 20px 16px;
+    }
+    .bubble-card {
+      background: #ffffff;
+      border: 2px solid #f1e9da;
+      box-shadow: 0 22px 50px rgba(82, 63, 40, 0.14), 0 4px 14px rgba(0, 0, 0, 0.05);
+      border-radius: 18px;
+      position: relative;
+      z-index: 10;
+    }
+    .edge-char {
+      position: absolute;
+      z-index: 20;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 14px rgba(60, 40, 20, 0.22));
+      line-height: 1;
+    }
+    .edge-bird-tl { top: -30px; left: 10%; font-size: 2.8rem; }
+    .edge-bird-tr { top: -30px; right: 12%; font-size: 2.8rem; }
+    .edge-girl-l { top: 40px; left: -34px; font-size: 4.1rem; }
+    .edge-cat-l { top: 42%; left: -32px; font-size: 3.6rem; }
+    .edge-boy-bl { bottom: 36px; left: -34px; font-size: 3.9rem; }
+    .edge-boy-r { top: 55px; right: -34px; font-size: 4.1rem; }
+    .edge-boy2-r { top: 40%; right: -34px; font-size: 3.8rem; }
+    .edge-rabbit-br { bottom: 18px; right: -26px; font-size: 3.3rem; }
+    .edge-dog-b { bottom: -32px; left: 16%; font-size: 3.5rem; }
+    .edge-squirrel-b { bottom: -26px; right: 18%; font-size: 3.1rem; }
+    @media (max-width: 768px) {
+      .edge-girl-l, .edge-cat-l, .edge-boy-bl, .edge-boy-r, .edge-boy2-r, .edge-rabbit-br { display: none; }
+      .edge-bird-tl, .edge-bird-tr { font-size: 2.1rem; top: -24px; }
+      .edge-dog-b, .edge-squirrel-b { font-size: 2.4rem; bottom: -24px; }
+    }
+    .choice-card {
+      background: #ffffff;
+      border: 4px solid #e2e8f0;
+      border-radius: 24px;
+      box-shadow: 0 8px 0 #cbd5e1;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.2s ease, background-color 0.2s ease;
+      cursor: pointer;
+    }
+    .choice-card:hover { transform: translateY(-4px); border-color: #60a5fa; box-shadow: 0 12px 0 #93c5fd; }
+    .choice-card:active { transform: translateY(3px); box-shadow: 0 4px 0 #93c5fd; }
+    .choice-card.correct-pick {
+      background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+      border-color: #10b981;
+      box-shadow: 0 8px 0 #059669;
+      transform: scale(1.03);
+    }
+    .choice-card.wrong-pick {
+      animation: wiggle 0.35s ease;
+      border-color: #fb7185;
+      background: #fff1f2;
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px) rotate(-2deg); }
+      75% { transform: translateX(8px) rotate(2deg); }
+    }
+    @keyframes popLetter {
+      0% { transform: scale(0.75) translateY(8px); }
+      60% { transform: scale(1.16) translateY(-6px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    .letter-pop { display: inline-block; animation: popLetter 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes happyJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(-20px) scale(1.18) rotate(-4deg); }
+      60% { transform: translateY(-6px) scale(1.12) rotate(4deg); }
+      80% { transform: translateY(-14px) scale(1.15); }
+    }
+    .animal-happy { display: inline-block; animation: happyJump 0.75s ease-in-out 2; }
+    @keyframes sadShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-10px) rotate(-10deg); }
+      40% { transform: translateX(10px) rotate(10deg); }
+      60% { transform: translateX(-8px) rotate(-6deg); }
+      80% { transform: translateX(8px) rotate(6deg); }
+    }
+    .animal-sad {
+      display: inline-block;
+      animation: sadShake 0.45s ease-in-out;
+      filter: grayscale(0.45) contrast(1.05);
+    }
+    .btn-candy {
+      background: linear-gradient(180deg, #ff9a3c 0%, #ff6f00 100%);
+      color: #fff;
+      border-bottom: 5px solid #c2410c;
+      box-shadow: 0 8px 18px rgba(249, 115, 22, 0.32);
+      transition: transform 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-candy:hover { transform: translateY(-2px); }
+    .btn-candy:active { transform: translateY(3px); border-bottom-width: 2px; }
+    .btn-sound {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+      color: #fff;
+      border-bottom: 4px solid #1d4ed8;
+      cursor: pointer;
+    }
+    .slot-box {
+      min-width: 48px;
+      height: 58px;
+      border-radius: 16px;
+      border: 3px dashed #93c5fd;
+      background: #eff6ff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+    .slot-box.filled {
+      border-style: solid;
+      border-color: #34d399;
+      background: #ffffff;
+      box-shadow: 0 4px 0 #a7f3d0;
+    }
+    .boy-cursor-zone {
+      cursor: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ctext x='2' y='32' font-size='30'%3E%F0%9F%91%A6%3C/text%3E%3C/svg%3E") 16 16, pointer;
+    }
+    #collector-boy {
+      position: absolute;
+      font-size: 2.3rem;
+      pointer-events: none;
+      transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1), top 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
+      transform: translate(-50%, -85%);
+      z-index: 20;
+    }
+    #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+  </style>
+</head>
+<body class="p-2 sm:p-6 flex flex-col items-center justify-center">
+  <canvas id="confetti"></canvas>
+
+  <div class="paper-stage">
+    <div class="edge-char edge-bird-tl" aria-hidden="true">🐦🦜</div>
+    <div class="edge-char edge-bird-tr" aria-hidden="true">🐤🕊️</div>
+    <div class="edge-char edge-girl-l" aria-hidden="true">👧</div>
+    <div class="edge-char edge-cat-l" aria-hidden="true">🐱</div>
+    <div class="edge-char edge-boy-bl" aria-hidden="true">👦</div>
+    <div class="edge-char edge-boy-r" aria-hidden="true">🧑</div>
+    <div class="edge-char edge-boy2-r" aria-hidden="true">👦</div>
+    <div class="edge-char edge-rabbit-br" aria-hidden="true">🐰</div>
+    <div class="edge-char edge-dog-b" aria-hidden="true">🐶</div>
+    <div class="edge-char edge-squirrel-b" aria-hidden="true">🐿️</div>
+
+    <div class="w-full bubble-card p-4 sm:p-7 relative z-10">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b-2 border-dashed border-amber-200">
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-400 flex items-center justify-center text-2xl shadow-md">🎈</div>
+          <div>
+            <h1 class="font-kids text-xl sm:text-2xl font-bold text-indigo-700 leading-tight" dir="ltr">SHICO KIDS ABC</h1>
+            <p id="mode-subtitle" class="text-xs font-bold text-pink-500">المستوى 1: اختر الصورة الصحيحة!</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="px-3 py-1.5 rounded-2xl bg-amber-100 border-2 border-amber-300 font-black text-amber-700 text-sm">
+            ⭐ <span id="score-val">0</span>
+          </div>
+          <button id="stickers-btn" type="button" class="px-3 py-1.5 rounded-2xl bg-purple-100 hover:bg-purple-200 border-2 border-purple-300 text-purple-800 font-black text-xs sm:text-sm cursor-pointer">
+            🏆 جوائزي
+          </button>
+          <label class="px-3 py-1.5 rounded-2xl bg-emerald-100 hover:bg-emerald-200 border-2 border-emerald-300 text-emerald-800 font-black text-xs sm:text-sm cursor-pointer" title="اختر صورة خلفية من جهازك">
+            🖼️ خلفية
+            <input id="bg-upload" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="bg-reset-btn" type="button" class="hidden px-2.5 py-1.5 rounded-2xl bg-rose-100 hover:bg-rose-200 border-2 border-rose-300 text-rose-700 font-black text-xs cursor-pointer" title="إرجاع الخلفية الافتراضية">
+            ↺
+          </button>
+          <button id="sound-btn" type="button" class="w-10 h-10 rounded-2xl bg-sky-100 hover:bg-sky-200 border-2 border-sky-300 text-lg cursor-pointer" title="الصوت">🔊</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-1.5 mb-4" id="level-tabs">
+        <button data-level="1" type="button" class="lvl-tab px-2.5 py-1.5 rounded-xl font-black text-xs border-2 cursor-pointer">1 🔤</button>
+        <button data-level="2" type="button" class="lvl-tab px-2.5 py-1.5 rounded-xl font-black text-xs border-2 cursor-pointer">2 🧩</button>
+        <button data-level="3" type="button" class="lvl-tab px-2.5 py-1.5 rounded-xl font-black text-xs border-2 cursor-pointer">3 🗣️</button>
+        <button data-level="4" type="button" class="lvl-tab px-2.5 py-1.5 rounded-xl font-black text-xs border-2 cursor-pointer">4 👦👧</button>
+        <button data-level="5" type="button" class="lvl-tab px-2.5 py-1.5 rounded-xl font-black text-xs border-2 cursor-pointer">5 🔎</button>
+        <button data-level="6" type="button" class="lvl-tab px-2.5 py-1.5 rounded-xl font-black text-xs border-2 cursor-pointer">6 🎨</button>
+        <button data-level="7" type="button" class="lvl-tab px-2.5 py-1.5 rounded-xl font-black text-xs border-2 cursor-pointer">7 🐘🐜</button>
+        <button data-level="8" type="button" class="lvl-tab px-2.5 py-1.5 rounded-xl font-black text-xs border-2 cursor-pointer">8 📝</button>
+        <button data-level="9" type="button" class="lvl-tab px-2.5 py-1.5 rounded-xl font-black text-xs border-2 cursor-pointer">9 📖</button>
+        <button data-level="10" type="button" class="lvl-tab px-2.5 py-1.5 rounded-xl font-black text-xs border-2 cursor-pointer">10 ✍️</button>
+        <button data-level="11" type="button" class="lvl-tab px-2.5 py-1.5 rounded-xl font-black text-xs border-2 cursor-pointer">11 ➕➖➗</button>
+      </div>
+
+      <div class="mb-4">
+        <div class="flex items-center justify-between text-xs font-extrabold text-indigo-600 mb-1">
+          <span id="round-label">الكلمة 1 من 100</span>
+          <span id="status-msg" class="text-emerald-600">اضغط على الصورة الصحيحة!</span>
+        </div>
+        <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden">
+          <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-pink-400 via-amber-400 to-emerald-400 transition-all duration-300" style="width: 1%"></div>
+        </div>
+      </div>
+
+      <!-- LEVEL 1 -->
+      <div id="level1-area">
+        <div class="text-center mb-5">
+          <button id="big-letter-btn" type="button" class="inline-flex items-center justify-center w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-gradient-to-b from-white to-sky-50 border-4 border-indigo-400 shadow-[0_10px_0_#818cf8] hover:scale-105 transition-transform cursor-pointer mb-2">
+            <span id="target-letter" class="font-kids text-6xl sm:text-7xl font-bold text-indigo-600" dir="ltr">C</span>
+          </button>
+          <div>
+            <button id="speak-letter-btn" type="button" class="btn-sound px-5 py-2 rounded-2xl text-sm font-extrabold">🔊 اسمع الحرف</button>
+          </div>
+          <div id="word-reveal" class="hidden mt-4 p-3 rounded-2xl bg-gradient-to-r from-amber-50 via-pink-50 to-sky-50 border-2 border-amber-300">
+            <div id="colored-word" class="font-kids text-4xl sm:text-5xl font-bold tracking-wider" dir="ltr"></div>
+            <p id="word-arabic" class="text-sm font-extrabold text-indigo-700 mt-1"></p>
+          </div>
+        </div>
+        <div id="choices-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5"></div>
+      </div>
+
+      <!-- LEVEL 2 -->
+      <div id="level2-area" class="hidden">
+        <div class="text-center mb-5">
+          <div class="inline-flex flex-col items-center justify-center p-4 rounded-3xl bg-white border-4 border-pink-300 shadow-md mb-4">
+            <span id="spell-emoji" class="text-7xl sm:text-8xl leading-none mb-2">🐱</span>
+            <span id="spell-ar" class="text-sm font-extrabold text-slate-500">قطة</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-3" dir="ltr">
+            <span class="font-kids text-3xl sm:text-4xl font-bold text-indigo-700 mr-1">It is</span>
+            <div id="word-slots" class="flex flex-wrap items-center justify-center gap-2"></div>
+          </div>
+          <div id="spell-done-msg" class="hidden mt-2 font-kids text-2xl sm:text-3xl font-bold text-emerald-600" dir="ltr"></div>
+        </div>
+        <div id="scrambled-wrap" class="boy-cursor-zone relative min-h-[210px] p-4 sm:p-5 rounded-3xl bg-gradient-to-b from-sky-50 to-indigo-50 border-4 border-dashed border-indigo-200 mb-5 overflow-hidden">
+          <div id="collector-boy" style="left: 50%; top: 50%;">👦</div>
+          <div id="scrambled-letters" class="relative z-10 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3" dir="ltr"></div>
+        </div>
+      </div>
+
+      <!-- LEVEL 3 -->
+      <div id="level3-area" class="hidden">
+        <div class="text-center mb-5">
+          <div class="inline-flex flex-col items-center justify-center px-6 py-4 rounded-3xl bg-white border-4 border-sky-300 shadow-md mb-4">
+            <span class="font-kids text-3xl sm:text-4xl font-bold text-indigo-700 mb-2" dir="ltr">What is this?</span>
+            <button id="qa-listen-btn" type="button" class="btn-sound px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold">🔊 Listen</button>
+          </div>
+          <div class="my-2"><span id="qa-emoji" class="text-8xl leading-none inline-block">🐱</span></div>
+          <div id="qa-done-msg" class="hidden mt-3 font-kids text-2xl sm:text-3xl font-bold text-emerald-600" dir="ltr"></div>
+        </div>
+        <div id="qa-choices" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5" dir="ltr"></div>
+      </div>
+
+      <!-- LEVEL 4 -->
+      <div id="level4-area" class="hidden">
+        <div class="text-center mb-5">
+          <div class="flex items-center justify-center gap-3 sm:gap-6 mb-3">
+            <span class="text-6xl sm:text-7xl">👦</span>
+            <div class="px-5 py-3 rounded-3xl bg-white border-4 border-purple-300 shadow-md max-w-md">
+              <div class="text-[11px] font-bold text-pink-500 mb-0.5">👧 البنت تسأل</div>
+              <div id="conv-question" class="font-kids text-xl sm:text-2xl font-bold text-indigo-700 mb-2" dir="ltr">What is your name?</div>
+              <button id="conv-listen-btn" type="button" class="btn-sound px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold">🔊 Listen</button>
+            </div>
+            <span class="text-6xl sm:text-7xl">👧</span>
+          </div>
+          <div id="conv-done-msg" class="hidden mt-2 font-kids text-xl sm:text-2xl font-bold text-emerald-600" dir="ltr"></div>
+        </div>
+        <div id="conv-choices" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5" dir="ltr"></div>
+      </div>
+
+      <!-- LEVEL 5 -->
+      <div id="level5-area" class="hidden">
+        <div class="text-center mb-5">
+          <div class="inline-flex flex-col items-center justify-center px-6 py-4 rounded-3xl bg-white border-4 border-emerald-300 shadow-md max-w-lg mb-4">
+            <div id="desc-clue" class="font-kids text-xl sm:text-2xl font-bold text-indigo-700 mb-3" dir="ltr"></div>
+            <button id="desc-listen-btn" type="button" class="btn-sound px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold">🔊 Listen</button>
+          </div>
+          <div class="my-2">
+            <div id="desc-reveal-box" class="inline-flex flex-col items-center justify-center w-36 h-36 rounded-3xl bg-amber-50 border-4 border-dashed border-amber-300">
+              <span id="desc-emoji" class="text-7xl leading-none">❓</span>
+              <span id="desc-ar" class="text-xs font-extrabold text-slate-500 mt-1">خمّن ما هو!</span>
+            </div>
+          </div>
+          <div id="desc-done-msg" class="hidden mt-2 font-kids text-2xl sm:text-3xl font-bold text-emerald-600" dir="ltr"></div>
+        </div>
+        <div id="desc-choices" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5" dir="ltr"></div>
+      </div>
+
+      <!-- LEVEL 6 -->
+      <div id="level6-area" class="hidden">
+        <div class="text-center mb-5">
+          <div id="cn-display" class="inline-flex items-center justify-center w-36 h-36 rounded-3xl border-4 border-indigo-200 shadow-lg text-6xl font-kids font-bold mb-3"></div>
+          <div><button id="cn-listen-btn" type="button" class="btn-sound px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold">🔊 Listen</button></div>
+          <div id="cn-done-msg" class="hidden mt-3 font-kids text-2xl sm:text-3xl font-bold text-emerald-600" dir="ltr"></div>
+        </div>
+        <div id="cn-choices" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5" dir="ltr"></div>
+      </div>
+
+      <!-- LEVEL 7 -->
+      <div id="level7-area" class="hidden">
+        <div class="text-center mb-5">
+          <div class="inline-flex flex-col items-center justify-center px-6 py-4 rounded-3xl bg-amber-50 border-4 border-amber-300 shadow-md mb-4">
+            <span id="opp-emoji" class="text-6xl mb-1">🐘</span>
+            <span id="opp-word" class="font-kids text-3xl font-bold text-indigo-700" dir="ltr">BIG</span>
+          </div>
+          <div id="opp-done-msg" class="hidden mt-2 font-kids text-2xl sm:text-3xl font-bold text-emerald-600" dir="ltr"></div>
+        </div>
+        <div id="opp-choices" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5" dir="ltr"></div>
+      </div>
+
+      <!-- LEVEL 8 -->
+      <div id="level8-area" class="hidden">
+        <div class="text-center mb-5">
+          <div id="sb-emoji" class="text-7xl mb-2">🐱</div>
+          <div id="sb-ar" class="text-sm font-extrabold text-slate-500 mb-3"></div>
+          <div id="sb-slots" class="min-h-[60px] p-3 rounded-2xl bg-sky-50 border-2 border-dashed border-sky-300 flex flex-wrap items-center justify-center gap-2 mb-4" dir="ltr"></div>
+          <div id="sb-pool" class="flex flex-wrap items-center justify-center gap-2.5" dir="ltr"></div>
+          <div id="sb-done-msg" class="hidden mt-3 font-kids text-2xl sm:text-3xl font-bold text-emerald-600" dir="ltr"></div>
+        </div>
+      </div>
+
+      <!-- LEVEL 9 -->
+      <div id="level9-area" class="hidden">
+        <div id="dict-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3 max-h-[380px] overflow-y-auto p-1"></div>
+      </div>
+
+      <!-- LEVEL 10 -->
+      <div id="level10-area" class="hidden">
+        <div class="text-center mb-3">
+          <div class="flex items-center justify-center gap-2 mb-2">
+            <button id="trace-prev" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 border-2 border-slate-300 font-bold text-xs cursor-pointer">السابق</button>
+            <span id="trace-letter-label" class="font-kids text-2xl font-bold text-indigo-700 px-3" dir="ltr">A</span>
+            <button id="trace-next" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 border-2 border-slate-300 font-bold text-xs cursor-pointer">التالي</button>
+            <button id="trace-clear" type="button" class="px-3 py-1.5 rounded-xl bg-rose-100 border-2 border-rose-300 text-rose-700 font-bold text-xs cursor-pointer">مسح</button>
+          </div>
+          <div class="relative inline-block rounded-3xl border-4 border-indigo-200 bg-amber-50/50 overflow-hidden">
+            <canvas id="trace-canvas" width="280" height="240" class="touch-none cursor-crosshair block"></canvas>
+          </div>
+          <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+            <button id="trace-done-btn" type="button" class="btn-candy px-5 py-2 rounded-2xl text-xs sm:text-sm font-black">✅ تحقق من الحرف</button>
+            <span id="trace-cheer-msg" class="text-xs sm:text-sm font-extrabold text-emerald-600"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEVEL 11 -->
+      <div id="level11-area" class="hidden">
+        <div class="text-center mb-5">
+          <div class="inline-flex flex-col items-center justify-center px-6 py-4 rounded-3xl bg-indigo-50 border-4 border-indigo-300 shadow-md mb-4">
+            <div id="math-type-label" class="text-xs font-extrabold text-indigo-600 mb-1"></div>
+            <div id="math-equation" class="font-kids text-3xl sm:text-5xl font-bold text-indigo-800 mb-2" dir="ltr"></div>
+            <button id="math-listen-btn" type="button" class="btn-sound px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold">🔊 Listen</button>
+          </div>
+          <div id="math-done-msg" class="hidden mt-2 font-kids text-xl sm:text-2xl font-bold text-emerald-600" dir="ltr"></div>
+        </div>
+        <div id="math-choices" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5" dir="ltr"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 mt-2">
+        <button id="next-btn" type="button" class="hidden btn-candy px-7 py-3 rounded-2xl text-base font-black">
+          التالي ←
+        </button>
+        <button id="restart-btn" type="button" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-700 font-extrabold text-sm cursor-pointer">
+          🔄 إعادة الجولة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stickers Modal -->
+  <div id="stickers-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center border-4 border-amber-300 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-black text-indigo-800">🏆 جوائزي وملصقاتي</h2>
+        <button id="close-stickers-btn" type="button" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-700 cursor-pointer">✕</button>
+      </div>
+      <div id="stickers-list" class="grid grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const BG_STORAGE_KEY = 'shico_kids_bg_v1';
+      const bgUpload = document.getElementById('bg-upload');
+      const bgResetBtn = document.getElementById('bg-reset-btn');
+
+      function applySavedBackground() {
+        try {
+          const savedBg = localStorage.getItem(BG_STORAGE_KEY);
+          if (savedBg) {
+            document.body.style.backgroundImage = 'url("' + savedBg + '")';
+            bgResetBtn.classList.remove('hidden');
+          } else {
+            document.body.style.backgroundImage = '';
+            bgResetBtn.classList.add('hidden');
+          }
+        } catch (e) {}
+      }
+
+      if (bgUpload) {
+        bgUpload.addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const dataUrl = ev.target && ev.target.result;
+            if (!dataUrl) return;
+            document.body.style.backgroundImage = 'url("' + dataUrl + '")';
+            bgResetBtn.classList.remove('hidden');
+            try { localStorage.setItem(BG_STORAGE_KEY, dataUrl); } catch (err) {}
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      if (bgResetBtn) {
+        bgResetBtn.addEventListener('click', function () {
+          try { localStorage.removeItem(BG_STORAGE_KEY); } catch (e) {}
+          applySavedBackground();
+        });
+      }
+
+      applySavedBackground();
+
+      const ALPHABET = [
+        { letter: 'A', word: 'Apple', ar: 'تفاحة', emoji: '🍎' },
+        { letter: 'B', word: 'Ball', ar: 'كرة', emoji: '⚽' },
+        { letter: 'C', word: 'Cat', ar: 'قطة', emoji: '🐱' },
+        { letter: 'D', word: 'Dog', ar: 'كلب', emoji: '🐶' },
+        { letter: 'E', word: 'Elephant', ar: 'فيل', emoji: '🐘' },
+        { letter: 'F', word: 'Fish', ar: 'سمكة', emoji: '🐟' },
+        { letter: 'G', word: 'Giraffe', ar: 'زرافة', emoji: '🦒' },
+        { letter: 'H', word: 'Horse', ar: 'حصان', emoji: '🐴' },
+        { letter: 'I', word: 'Ice cream', ar: 'آيس كريم', emoji: '🍨' },
+        { letter: 'J', word: 'Juice', ar: 'عصير', emoji: '🧃' },
+        { letter: 'K', word: 'Kite', ar: 'طائرة ورقية', emoji: '🪁' },
+        { letter: 'L', word: 'Lion', ar: 'أسد', emoji: '🦁' },
+        { letter: 'M', word: 'Monkey', ar: 'قرد', emoji: '🐒' },
+        { letter: 'N', word: 'Nest', ar: 'عش', emoji: '🪺' },
+        { letter: 'O', word: 'Orange', ar: 'برتقالة', emoji: '🍊' },
+        { letter: 'P', word: 'Penguin', ar: 'بطريق', emoji: '🐧' },
+        { letter: 'Q', word: 'Queen', ar: 'ملكة', emoji: '👑' },
+        { letter: 'R', word: 'Rabbit', ar: 'أرنب', emoji: '🐰' },
+        { letter: 'S', word: 'Sun', ar: 'شمس', emoji: '☀️' },
+        { letter: 'T', word: 'Tiger', ar: 'نمر', emoji: '🐯' },
+        { letter: 'U', word: 'Umbrella', ar: 'مظلة', emoji: '☂️' },
+        { letter: 'V', word: 'Van', ar: 'شاحنة صغيرة', emoji: '🚐' },
+        { letter: 'W', word: 'Whale', ar: 'حوت', emoji: '🐳' },
+        { letter: 'X', word: 'Xylophone', ar: 'إكسيليفون', emoji: '🎼' },
+        { letter: 'Y', word: 'Yacht', ar: 'يخت', emoji: '🛥️' },
+        { letter: 'Z', word: 'Zebra', ar: 'حمار وحشي', emoji: '🦓' }
+      ];
+
+      const EXTRA_WORDS = [
+        { letter: 'A', word: 'Ant', ar: 'نملة', emoji: '🐜' },
+        { letter: 'B', word: 'Bear', ar: 'دب', emoji: '🐻' },
+        { letter: 'C', word: 'Camel', ar: 'جمل', emoji: '🐪' },
+        { letter: 'D', word: 'Duck', ar: 'بطة', emoji: '🦆' },
+        { letter: 'E', word: 'Eagle', ar: 'نسر', emoji: '🦅' },
+        { letter: 'F', word: 'Fox', ar: 'ثعلب', emoji: '🦊' },
+        { letter: 'G', word: 'Goat', ar: 'ماعز', emoji: '🐐' },
+        { letter: 'H', word: 'Hen', ar: 'دجاجة', emoji: '🐔' },
+        { letter: 'L', word: 'Lemon', ar: 'ليمون', emoji: '🍋' },
+        { letter: 'M', word: 'Moon', ar: 'قمر', emoji: '🌙' },
+        { letter: 'P', word: 'Panda', ar: 'باندا', emoji: '🐼' },
+        { letter: 'R', word: 'Robot', ar: 'روبوت', emoji: '🤖' },
+        { letter: 'S', word: 'Star', ar: 'نجمة', emoji: '⭐' },
+        { letter: 'T', word: 'Turtle', ar: 'سلحفاة', emoji: '🐢' },
+        { letter: 'W', word: 'Wolf', ar: 'ذئب', emoji: '🐺' }
+      ];
+
+      const WORDS_100 = [ALPHABET[2]]
+        .concat(ALPHABET.filter(function (_, idx) { return idx !== 2; }))
+        .concat(EXTRA_WORDS)
+        .concat(Array.from({ length: 100 - (ALPHABET.length + EXTRA_WORDS.length) }, function (_, i) {
+          const base = ALPHABET[i % ALPHABET.length];
+          return { letter: base.letter, word: base.word, ar: base.ar, emoji: base.emoji };
+        }));
+
+      const CONVERSATIONS_BASE = [
+        { q: 'What is your name?', options: ['My name is Ali.', 'I am six.', 'I am fine.'], answer: 0 },
+        { q: 'How are you?', options: ['I like apples.', 'I am fine, thank you!', 'It is a cat.'], answer: 1 },
+        { q: 'How old are you?', options: ['My name is Sara.', 'I am from Egypt.', 'I am seven years old.'], answer: 2 },
+        { q: 'Where are you from?', options: ['I am from Egypt.', 'I am happy.', 'Good morning!'], answer: 0 },
+        { q: 'Do you like cats?', options: ['Yes, I do!', 'My name is Omar.', 'It is blue.'], answer: 0 },
+        { q: 'What is your favorite color?', options: ['My favorite color is blue.', 'I am ten.', 'Good night.'], answer: 0 },
+        { q: 'What is your favorite animal?', options: ['I like lions.', 'I am fine.', 'My name is Nada.'], answer: 0 },
+        { q: 'Are you happy today?', options: ['Yes, I am very happy!', 'It is a dog.', 'I am eight.'], answer: 0 },
+        { q: 'What do you like to eat?', options: ['I like pizza.', 'My name is Kareem.', 'I am from Cairo.'], answer: 0 },
+        { q: 'Can you swim?', options: ['Yes, I can swim.', 'It is red.', 'Good afternoon.'], answer: 0 },
+        { q: 'What day is it today?', options: ['It is Sunday.', 'I am nine.', 'I like milk.'], answer: 0 },
+        { q: 'What is the weather like?', options: ['It is sunny.', 'My name is Mona.', 'Yes, I can.'], answer: 0 },
+        { q: 'Do you have a brother?', options: ['Yes, I have one brother.', 'It is a book.', 'Good morning.'], answer: 0 },
+        { q: 'Do you have a sister?', options: ['No, I am an only child.', 'It is green.', 'I am fine.'], answer: 0 },
+        { q: 'What time do you wake up?', options: ['I wake up at seven.', 'I like bananas.', 'It is a bird.'], answer: 0 },
+        { q: 'What do you drink in the morning?', options: ['I drink milk.', 'My name is Adam.', 'It is yellow.'], answer: 0 },
+        { q: 'Can you ride a bike?', options: ['Yes, I can ride a bike.', 'I am six.', 'Good night.'], answer: 0 },
+        { q: 'What is your favorite fruit?', options: ['My favorite fruit is mango.', 'I am from Giza.', 'It is a fish.'], answer: 0 },
+        { q: 'Where do you go to school?', options: ['I go to Al-Nour School.', 'Yes, I do.', 'I am hungry.'], answer: 0 },
+        { q: 'Who is your best friend?', options: ['My best friend is Omar.', 'It is blue.', 'I sleep early.'], answer: 0 },
+        { q: 'Are you hungry?', options: ['Yes, I am hungry.', 'My name is Salma.', 'It is a lion.'], answer: 0 },
+        { q: 'Are you thirsty?', options: ['I want some water.', 'It is a chair.', 'I am seven.'], answer: 0 },
+        { q: 'What is in your bag?', options: ['Books and pencils.', 'I am fine.', 'Good evening.'], answer: 0 },
+        { q: 'Do you like drawing?', options: ['Yes, I love drawing.', 'It is five.', 'I am from Luxor.'], answer: 0 },
+        { q: 'Can you play football?', options: ['Yes, I play with my friends.', 'It is a car.', 'My name is Laila.'], answer: 0 },
+        { q: 'What is your favorite sport?', options: ['I like basketball.', 'It is red.', 'I wake up at six.'], answer: 0 },
+        { q: 'What is your favorite toy?', options: ['My favorite toy is a robot.', 'I am eight.', 'Good morning.'], answer: 0 },
+        { q: 'Do you like reading stories?', options: ['Yes, bedtime stories are fun.', 'It is a dog.', 'I am thirsty.'], answer: 0 },
+        { q: 'What is this on the table?', options: ['It is a green apple.', 'I am nine.', 'Yes, I can.'], answer: 0 },
+        { q: 'How many fingers do you have?', options: ['I have ten fingers.', 'It is sunny.', 'My name is Ziad.'], answer: 0 },
+        { q: 'What do you wear in winter?', options: ['I wear a warm coat.', 'It is a banana.', 'I like juice.'], answer: 0 },
+        { q: 'What do you wear in summer?', options: ['I wear a T-shirt and cap.', 'It is cold.', 'I am six.'], answer: 0 },
+        { q: 'Is it hot outside?', options: ['Yes, it is very hot.', 'My name is Hana.', 'It is a horse.'], answer: 0 },
+        { q: 'Is it cold today?', options: ['No, it is warm.', 'I like apples.', 'It is a pen.'], answer: 0 },
+        { q: 'What do you do after school?', options: ['I do my homework.', 'It is blue.', 'Good night.'], answer: 0 },
+        { q: 'When do you go to bed?', options: ['I go to bed at nine.', 'It is a tiger.', 'Yes, I do.'], answer: 0 },
+        { q: 'Do you like ice cream?', options: ['Yes, chocolate ice cream!', 'I am from Aswan.', 'It is a door.'], answer: 0 },
+        { q: 'What sound does a cow make?', options: ['It says moo.', 'I am seven.', 'Good afternoon.'], answer: 0 },
+        { q: 'What sound does a duck make?', options: ['It says quack.', 'It is a star.', 'I like rice.'], answer: 0 },
+        { q: 'What sound does a cat make?', options: ['It says meow.', 'My name is Tariq.', 'It is ten.'], answer: 0 },
+        { q: 'Can a fish fly?', options: ['No, a fish swims.', 'Yes, I am.', 'It is red.'], answer: 0 },
+        { q: 'Can a bird fly?', options: ['Yes, birds can fly.', 'I am five.', 'It is a ball.'], answer: 0 },
+        { q: 'Where do you see the moon?', options: ['In the night sky.', 'I like cheese.', 'My name is Nora.'], answer: 0 },
+        { q: 'Where do you see the sun?', options: ['In the sky during the day.', 'It is a shoe.', 'I am thirsty.'], answer: 0 },
+        { q: 'What color is a banana?', options: ['It is yellow.', 'I am eight.', 'Good evening.'], answer: 0 },
+        { q: 'What color is the grass?', options: ['It is green.', 'My name is Youssef.', 'It is a cup.'], answer: 0 },
+        { q: 'What is your teacher’s name?', options: ['Miss Mona.', 'It is cold.', 'I like grapes.'], answer: 0 },
+        { q: 'Do you help your mom?', options: ['Yes, I always help her.', 'It is a train.', 'I am six.'], answer: 0 },
+        { q: 'Do you brush your teeth?', options: ['Yes, every morning and night.', 'It is pink.', 'Good morning.'], answer: 0 },
+        { q: 'What do you say when you leave?', options: ['Goodbye, see you soon!', 'It is a monkey.', 'I am ten.'], answer: 0 }
+      ];
+      const CONVERSATIONS = CONVERSATIONS_BASE.map(function (item) {
+        return {
+          q: item.q,
+          options: item.options.slice(),
+          answer: item.answer
+        };
+      });
+
+      const DESCRIPTIONS_BASE = [
+        { clue: 'I am small and say meow. What am I?', word: 'Cat', ar: 'قطة', emoji: '🐱', options: ['Cat', 'Dog', 'Lion'] },
+        { clue: 'I am a pet and say woof. What am I?', word: 'Dog', ar: 'كلب', emoji: '🐶', options: ['Rabbit', 'Dog', 'Fish'] },
+        { clue: 'I have a long trunk. What am I?', word: 'Elephant', ar: 'فيل', emoji: '🐘', options: ['Elephant', 'Horse', 'Duck'] },
+        { clue: 'I shine in the sky. What am I?', word: 'Sun', ar: 'شمس', emoji: '☀️', options: ['Umbrella', 'Sun', 'Van'] },
+        { clue: 'I have long ears and hop. What am I?', word: 'Rabbit', ar: 'أرنب', emoji: '🐰', options: ['Rabbit', 'Bear', 'Turtle'] },
+        { clue: 'I am the king of the jungle. What am I?', word: 'Lion', ar: 'أسد', emoji: '🦁', options: ['Lion', 'Fish', 'Owl'] },
+        { clue: 'I live in the sea and swim. What am I?', word: 'Fish', ar: 'سمكة', emoji: '🐟', options: ['Fish', 'Horse', 'Ant'] },
+        { clue: 'I am yellow and monkeys love me. What am I?', word: 'Banana', ar: 'موزة', emoji: '🍌', options: ['Banana', 'Apple', 'Hat'] },
+        { clue: 'I am round and red fruit. What am I?', word: 'Apple', ar: 'تفاحة', emoji: '🍎', options: ['Apple', 'Car', 'Moon'] },
+        { clue: 'I fly in the sky with wings. What am I?', word: 'Airplane', ar: 'طائرة', emoji: '✈️', options: ['Airplane', 'Train', 'Ball'] }
+      ];
+      const DESCRIPTIONS = Array.from({ length: 50 }, function (_, i) {
+        const base = DESCRIPTIONS_BASE[i % DESCRIPTIONS_BASE.length];
+        const round = Math.floor(i / DESCRIPTIONS_BASE.length) + 1;
+        return {
+          clue: round === 1 ? base.clue : base.clue + ' #' + round,
+          word: base.word,
+          ar: base.ar,
+          emoji: base.emoji,
+          options: base.options.slice()
+        };
+      });
+
+      const COLORS_NUMBERS = [
+        { type: 'color', label: 'Red', ar: 'أحمر', bg: '#ef4444', text: '#fff', options: ['Red', 'Blue', 'Green'] },
+        { type: 'color', label: 'Blue', ar: 'أزرق', bg: '#3b82f6', text: '#fff', options: ['Yellow', 'Blue', 'Pink'] },
+        { type: 'color', label: 'Green', ar: 'أخضر', bg: '#22c55e', text: '#fff', options: ['Green', 'Orange', 'Purple'] },
+        { type: 'color', label: 'Yellow', ar: 'أصفر', bg: '#eab308', text: '#1e293b', options: ['Black', 'Yellow', 'Brown'] },
+        { type: 'color', label: 'Orange', ar: 'برتقالي', bg: '#f97316', text: '#fff', options: ['Orange', 'White', 'Gray'] },
+        { type: 'color', label: 'Purple', ar: 'بنفسجي', bg: '#8b5cf6', text: '#fff', options: ['Pink', 'Purple', 'Red'] },
+        { type: 'color', label: 'Pink', ar: 'وردي', bg: '#ec4899', text: '#fff', options: ['Pink', 'Blue', 'Brown'] },
+        { type: 'color', label: 'Brown', ar: 'بني', bg: '#92400e', text: '#fff', options: ['Green', 'Brown', 'Yellow'] },
+        { type: 'color', label: 'Black', ar: 'أسود', bg: '#0f172a', text: '#fff', options: ['White', 'Black', 'Orange'] },
+        { type: 'color', label: 'White', ar: 'أبيض', bg: '#f8fafc', text: '#0f172a', options: ['White', 'Purple', 'Red'] },
+        { type: 'color', label: 'Gray', ar: 'رمادي', bg: '#64748b', text: '#fff', options: ['Gray', 'Pink', 'Blue'] },
+        { type: 'color', label: 'Cyan', ar: 'سماوي', bg: '#06b6d4', text: '#fff', options: ['Cyan', 'Brown', 'Black'] },
+        { type: 'number', label: 'Five', ar: 'خمسة', disp: '5', bg: '#fff', text: '#e11d48', options: ['Two', 'Five', 'Ten'] },
+        { type: 'number', label: 'Ten', ar: 'عشرة', disp: '10', bg: '#fff', text: '#d97706', options: ['Eight', 'Nine', 'Ten'] }
+      ];
+
+      const OPPOSITES_BASE = [
+        { word: 'BIG', emoji: '🐘', opp: 'SMALL', options: ['SMALL', 'FAST', 'HOT'] },
+        { word: 'HOT', emoji: '☀️', opp: 'COLD', options: ['HAPPY', 'COLD', 'TALL'] },
+        { word: 'HAPPY', emoji: '😄', opp: 'SAD', options: ['SAD', 'SLOW', 'OLD'] },
+        { word: 'FAST', emoji: '🐆', opp: 'SLOW', options: ['SLOW', 'SHORT', 'EMPTY'] },
+        { word: 'TALL', emoji: '🦒', opp: 'SHORT', options: ['SHORT', 'DARK', 'COLD'] },
+        { word: 'DAY', emoji: '🌞', opp: 'NIGHT', options: ['NIGHT', 'SMALL', 'SAD'] },
+        { word: 'OPEN', emoji: '🚪', opp: 'CLOSED', options: ['CLOSED', 'FAST', 'WET'] },
+        { word: 'WET', emoji: '🌧️', opp: 'DRY', options: ['DRY', 'BIG', 'LOW'] },
+        { word: 'FULL', emoji: '🥛', opp: 'EMPTY', options: ['EMPTY', 'SLOW', 'NEW'] },
+        { word: 'NEW', emoji: '🆕', opp: 'OLD', options: ['OLD', 'COLD', 'SAD'] }
+      ];
+      const OPPOSITES = Array.from({ length: 30 }, function (_, i) {
+        const base = OPPOSITES_BASE[i % OPPOSITES_BASE.length];
+        return { word: base.word, emoji: base.emoji, opp: base.opp, options: base.options.slice() };
+      });
+
+      const SENTENCES_BASE = [
+        { emoji: '🐱', ar: 'إنها قطة', words: ['It', 'is', 'a', 'cat.'] },
+        { emoji: '☀️', ar: 'الشمس صفراء', words: ['The', 'sun', 'is', 'yellow.'] },
+        { emoji: '🐶', ar: 'هذا كلب لطيف', words: ['This', 'is', 'a', 'dog.'] },
+        { emoji: '🍎', ar: 'أحب التفاح', words: ['I', 'like', 'red', 'apples.'] },
+        { emoji: '🐟', ar: 'السمكة تسبح', words: ['The', 'fish', 'can', 'swim.'] }
+      ];
+      const SENTENCES = Array.from({ length: 25 }, function (_, i) {
+        const base = SENTENCES_BASE[i % SENTENCES_BASE.length];
+        return { emoji: base.emoji, ar: base.ar, words: base.words.slice() };
+      });
+
+      const MATH_PROBLEMS_BASE = [
+        { type: 'Addition • جمع', eq: '2 + 3 = ?', spoken: 'Two plus three equals', answer: 5, options: [4, 5, 6] },
+        { type: 'Subtraction • طرح', eq: '8 - 3 = ?', spoken: 'Eight minus three equals', answer: 5, options: [4, 5, 6] },
+        { type: 'Division • قسمة', eq: '12 ÷ 3 = ?', spoken: 'Twelve divided by three equals', answer: 4, options: [3, 4, 6] },
+        { type: 'Addition • جمع', eq: '6 + 4 = ?', spoken: 'Six plus four equals', answer: 10, options: [9, 10, 11] },
+        { type: 'Subtraction • طرح', eq: '10 - 6 = ?', spoken: 'Ten minus six equals', answer: 4, options: [3, 4, 5] },
+        { type: 'Division • قسمة', eq: '15 ÷ 5 = ?', spoken: 'Fifteen divided by five equals', answer: 3, options: [2, 3, 5] },
+        { type: 'Addition • جمع', eq: '7 + 5 = ?', spoken: 'Seven plus five equals', answer: 12, options: [11, 12, 13] },
+        { type: 'Subtraction • طرح', eq: '9 - 2 = ?', spoken: 'Nine minus two equals', answer: 7, options: [6, 7, 8] },
+        { type: 'Division • قسمة', eq: '20 ÷ 4 = ?', spoken: 'Twenty divided by four equals', answer: 5, options: [4, 5, 6] },
+        { type: 'Addition • جمع', eq: '4 + 9 = ?', spoken: 'Four plus nine equals', answer: 13, options: [12, 13, 14] }
+      ];
+      const MATH_PROBLEMS = Array.from({ length: 30 }, function (_, i) {
+        const base = MATH_PROBLEMS_BASE[i % MATH_PROBLEMS_BASE.length];
+        return { type: base.type, eq: base.eq, spoken: base.spoken, answer: base.answer, options: base.options.slice() };
+      });
+
+      const STICKERS = [
+        { min: 20, icon: '🌟', title: 'بطل البداية' },
+        { min: 60, icon: '🔤', title: 'صديق الحروف' },
+        { min: 120, icon: '🧩', title: 'خبير الكلمات' },
+        { min: 200, icon: '👑', title: 'ملك اللغة' }
+      ];
+
+      const LETTER_COLORS = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+
+      let currentMode = 1, order = [], currentIndex = 0, score = 0, soundOn = true, locked = false, audioCtx = null, spellProgress = 0, traceIdx = 0;
+
+      const scoreValEl = document.getElementById('score-val');
+      const soundBtn = document.getElementById('sound-btn');
+      const modeSubtitleEl = document.getElementById('mode-subtitle');
+      const roundLabelEl = document.getElementById('round-label');
+      const statusMsgEl = document.getElementById('status-msg');
+      const progressBarEl = document.getElementById('progress-bar');
+      const nextBtn = document.getElementById('next-btn');
+      const levelTabs = document.querySelectorAll('.lvl-tab');
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      function playTone(freq, dur, type, vol, delay) {
+        if (!soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const now = audioCtx.currentTime + (delay || 0);
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(vol || 0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + dur + 0.02);
+        } catch (e) {}
+      }
+
+      function speakEnglish(text, role) {
+        if (!soundOn || !text) return;
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US';
+            u.pitch = role === 'girl' ? 1.28 : 0.82;
+            u.rate = 0.95;
+            window.speechSynthesis.speak(u);
+          }
+        } catch (e) {}
+      }
+
+      function launchConfetti() {
+        const c = document.getElementById('confetti');
+        const ctx = c.getContext('2d');
+        c.width = window.innerWidth; c.height = window.innerHeight;
+        const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6'];
+        const parts = Array.from({ length: 60 }, function () {
+          return { x: Math.random() * c.width, y: -20, s: 7, vy: 3 + Math.random() * 4, vx: (Math.random() - 0.5) * 3, color: colors[Math.floor(Math.random() * colors.length)] };
+        });
+        let f = 0;
+        function step() {
+          ctx.clearRect(0, 0, c.width, c.height);
+          parts.forEach(function (p) { p.y += p.vy; p.x += p.vx; ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.s, p.s * 0.6); });
+          if (++f < 90) requestAnimationFrame(step);
+          else ctx.clearRect(0, 0, c.width, c.height);
+        }
+        step();
+      }
+
+      function updateTabs() {
+        levelTabs.forEach(function (b) {
+          const active = Number(b.dataset.level) === currentMode;
+          b.className = 'lvl-tab px-2.5 py-1.5 rounded-xl font-black text-xs border-2 cursor-pointer ' +
+            (active ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-white text-indigo-700 border-indigo-200');
+        });
+      }
+
+      function buildOrder() {
+        if (currentMode === 4) order = CONVERSATIONS;
+        else if (currentMode === 5) order = DESCRIPTIONS;
+        else if (currentMode === 6) order = COLORS_NUMBERS;
+        else if (currentMode === 7) order = OPPOSITES;
+        else if (currentMode === 8) order = SENTENCES;
+        else if (currentMode === 11) order = MATH_PROBLEMS;
+        else order = WORDS_100;
+      }
+
+      function startGame() {
+        currentIndex = 0; score = 0; scoreValEl.textContent = '0';
+        buildOrder(); updateTabs(); renderRound();
+      }
+
+      function hideAll() {
+        for (let i = 1; i <= 11; i++) document.getElementById('level' + i + '-area').classList.add('hidden');
+        nextBtn.classList.add('hidden');
+      }
+
+      function renderRound() {
+        locked = false; hideAll();
+        document.getElementById('level' + currentMode + '-area').classList.remove('hidden');
+        modeSubtitleEl.textContent = 'المستوى ' + currentMode;
+        roundLabelEl.textContent = (currentIndex + 1) + ' من ' + order.length;
+        progressBarEl.style.width = (((currentIndex + 1) / order.length) * 100) + '%';
+
+        if (currentMode === 1) renderL1();
+        else if (currentMode === 2) renderL2();
+        else if (currentMode === 3) renderL3();
+        else if (currentMode === 4) renderL4();
+        else if (currentMode === 5) renderL5();
+        else if (currentMode === 6) renderL6();
+        else if (currentMode === 7) renderL7();
+        else if (currentMode === 8) renderL8();
+        else if (currentMode === 9) renderL9();
+        else if (currentMode === 10) drawTrace();
+        else renderL11();
+      }
+
+      function renderL1() {
+        const t = order[currentIndex];
+        document.getElementById('target-letter').textContent = t.letter;
+        document.getElementById('word-reveal').classList.add('hidden');
+        const box = document.getElementById('choices-grid'); box.innerHTML = '';
+        const opts = shuffle([t].concat(shuffle(WORDS_100.filter(function (x) { return x.letter !== t.letter; })).slice(0, 2)));
+        speakEnglish(t.letter, 'girl');
+        opts.forEach(function (o) {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'choice-card p-5 flex flex-col items-center gap-2';
+          btn.innerHTML = '<span class="text-6xl">' + o.emoji + '</span><span class="font-kids text-lg font-bold text-slate-600">' + o.word + '</span>';
+          btn.addEventListener('click', function () {
+            if (locked) return;
+            const em = btn.firstChild;
+            if (o.letter === t.letter) {
+              locked = true; btn.classList.add('correct-pick'); em.classList.add('animal-happy');
+              score += 15; scoreValEl.textContent = String(score);
+              const cw = document.getElementById('colored-word'); cw.innerHTML = '';
+              t.word.split('').forEach(function (ch, idx) {
+                const s = document.createElement('span'); s.className = 'letter-pop mx-0.5'; s.style.color = LETTER_COLORS[idx % LETTER_COLORS.length]; s.textContent = ch; cw.appendChild(s);
+              });
+              document.getElementById('word-arabic').textContent = t.ar;
+              document.getElementById('word-reveal').classList.remove('hidden');
+              speakEnglish(t.word, 'boy'); launchConfetti(); nextBtn.classList.remove('hidden');
+            } else {
+              btn.classList.add('wrong-pick'); em.classList.add('animal-sad'); playTone(220, 0.14, 'sawtooth', 0.05);
+              setTimeout(function () { btn.classList.remove('wrong-pick'); em.classList.remove('animal-sad'); }, 450);
+            }
+          });
+          box.appendChild(btn);
+        });
+      }
+
+      function renderL2() {
+        const item = order[currentIndex]; spellProgress = 0;
+        const em = document.getElementById('spell-emoji'); em.textContent = item.emoji; em.className = 'text-7xl sm:text-8xl leading-none mb-2';
+        document.getElementById('spell-ar').textContent = item.ar;
+        document.getElementById('spell-done-msg').classList.add('hidden');
+        const slots = document.getElementById('word-slots'); slots.innerHTML = '';
+        const chars = item.word.toUpperCase().split('');
+        chars.forEach(function () { const d = document.createElement('div'); d.className = 'slot-box'; slots.appendChild(d); });
+        const pool = shuffle(chars.concat(shuffle('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')).slice(0, 10)));
+        const box = document.getElementById('scrambled-letters'); box.innerHTML = '';
+        const wrap = document.getElementById('scrambled-wrap'); const boy = document.getElementById('collector-boy');
+        pool.forEach(function (ch, idx) {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'choice-card w-12 h-12 font-kids text-2xl font-bold flex items-center justify-center';
+          btn.style.color = LETTER_COLORS[idx % LETTER_COLORS.length]; btn.textContent = ch;
+          btn.addEventListener('click', function () {
+            if (locked || btn.disabled) return;
+            const wr = wrap.getBoundingClientRect(), br = btn.getBoundingClientRect();
+            boy.style.left = (br.left - wr.left + br.width / 2) + 'px'; boy.style.top = (br.top - wr.top + br.height / 2) + 'px';
+            if (ch === chars[spellProgress]) {
+              const s = slots.children[spellProgress]; s.textContent = ch; s.style.color = LETTER_COLORS[spellProgress % LETTER_COLORS.length]; s.classList.add('filled', 'letter-pop');
+              btn.disabled = true; btn.style.opacity = '0.2'; spellProgress++;
+              if (spellProgress === chars.length) {
+                locked = true; score += 20; scoreValEl.textContent = String(score); em.classList.add('animal-happy');
+                const msg = document.getElementById('spell-done-msg'); msg.textContent = '🎉 It is ' + item.word + '!'; msg.classList.remove('hidden');
+                speakEnglish('It is ' + item.word, 'boy'); launchConfetti(); nextBtn.classList.remove('hidden');
+              }
+            } else {
+              btn.classList.add('wrong-pick'); em.classList.add('animal-sad'); playTone(220, 0.14, 'sawtooth', 0.05);
+              setTimeout(function () { btn.classList.remove('wrong-pick'); em.classList.remove('animal-sad'); }, 450);
+            }
+          });
+          box.appendChild(btn);
+        });
+      }
+
+      function renderL3() {
+        const t = order[currentIndex]; document.getElementById('qa-emoji').textContent = t.emoji;
+        document.getElementById('qa-done-msg').classList.add('hidden');
+        const box = document.getElementById('qa-choices'); box.innerHTML = '';
+        const opts = shuffle([t].concat(shuffle(WORDS_100.filter(function (x) { return x.word !== t.word; })).slice(0, 2)));
+        speakEnglish('What is this?', 'girl');
+        opts.forEach(function (o) {
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'choice-card py-4 font-kids text-xl font-bold text-indigo-800';
+          btn.textContent = 'It is ' + o.word;
+          btn.addEventListener('click', function () {
+            if (locked) return;
+            if (o.word === t.word) {
+              locked = true; btn.classList.add('correct-pick'); score += 20; scoreValEl.textContent = String(score);
+              const m = document.getElementById('qa-done-msg'); m.textContent = '🎉 It is ' + t.word; m.classList.remove('hidden');
+              speakEnglish('It is ' + t.word, 'boy'); launchConfetti(); nextBtn.classList.remove('hidden');
+            } else { btn.classList.add('wrong-pick'); setTimeout(function () { btn.classList.remove('wrong-pick'); }, 350); }
+          });
+          box.appendChild(btn);
+        });
+      }
+
+      function renderL4() {
+        const q = order[currentIndex]; document.getElementById('conv-question').textContent = q.q;
+        document.getElementById('conv-done-msg').classList.add('hidden');
+        const box = document.getElementById('conv-choices'); box.innerHTML = '';
+        speakEnglish(q.q, 'girl');
+        const indexedOptions = shuffle(q.options.map(function (opt, i) {
+          return { text: opt, isCorrect: i === q.answer };
+        }));
+        indexedOptions.forEach(function (item) {
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'choice-card py-4 px-3 font-kids text-lg font-bold text-indigo-800';
+          btn.textContent = item.text;
+          btn.addEventListener('click', function () {
+            if (locked) return;
+            if (item.isCorrect) {
+              locked = true; btn.classList.add('correct-pick'); score += 25; scoreValEl.textContent = String(score);
+              const m = document.getElementById('conv-done-msg'); m.textContent = '🎉 ' + item.text; m.classList.remove('hidden');
+              speakEnglish(item.text, 'boy'); launchConfetti(); nextBtn.classList.remove('hidden');
+            } else { btn.classList.add('wrong-pick'); setTimeout(function () { btn.classList.remove('wrong-pick'); }, 350); }
+          });
+          box.appendChild(btn);
+        });
+      }
+
+      function renderL5() {
+        const item = order[currentIndex]; document.getElementById('desc-clue').textContent = item.clue;
+        document.getElementById('desc-emoji').textContent = '❓'; document.getElementById('desc-ar').textContent = 'خمّن ما هو!';
+        document.getElementById('desc-done-msg').classList.add('hidden');
+        const box = document.getElementById('desc-choices'); box.innerHTML = '';
+        speakEnglish(item.clue, 'girl');
+        shuffle(item.options).forEach(function (opt) {
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'choice-card py-4 font-kids text-xl font-bold text-indigo-800';
+          btn.textContent = opt;
+          btn.addEventListener('click', function () {
+            if (locked) return;
+            if (opt === item.word) {
+              locked = true; btn.classList.add('correct-pick'); score += 25; scoreValEl.textContent = String(score);
+              const em = document.getElementById('desc-emoji'); em.textContent = item.emoji; em.classList.add('animal-happy');
+              document.getElementById('desc-ar').textContent = item.ar;
+              const m = document.getElementById('desc-done-msg'); m.textContent = '🎉 It is ' + item.word + '!'; m.classList.remove('hidden');
+              speakEnglish('It is ' + item.word, 'boy'); launchConfetti(); nextBtn.classList.remove('hidden');
+            } else { btn.classList.add('wrong-pick'); setTimeout(function () { btn.classList.remove('wrong-pick'); }, 350); }
+          });
+          box.appendChild(btn);
+        });
+      }
+
+      function renderL6() {
+        const item = order[currentIndex]; const d = document.getElementById('cn-display');
+        d.style.backgroundColor = item.bg; d.style.color = item.text; d.textContent = item.disp || '';
+        document.getElementById('cn-done-msg').classList.add('hidden');
+        const box = document.getElementById('cn-choices'); box.innerHTML = '';
+        shuffle(item.options).forEach(function (opt) {
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'choice-card py-4 font-kids text-xl font-bold text-indigo-800';
+          btn.textContent = opt;
+          btn.addEventListener('click', function () {
+            if (locked) return;
+            if (opt === item.label) {
+              locked = true; btn.classList.add('correct-pick'); score += 15; scoreValEl.textContent = String(score);
+              const m = document.getElementById('cn-done-msg'); m.textContent = '🎉 ' + item.label + ' - ' + item.ar; m.classList.remove('hidden');
+              speakEnglish(item.label, 'girl'); launchConfetti(); nextBtn.classList.remove('hidden');
+            } else { btn.classList.add('wrong-pick'); setTimeout(function () { btn.classList.remove('wrong-pick'); }, 350); }
+          });
+          box.appendChild(btn);
+        });
+      }
+
+      function renderL7() {
+        const item = order[currentIndex]; document.getElementById('opp-emoji').textContent = item.emoji; document.getElementById('opp-word').textContent = item.word;
+        document.getElementById('opp-done-msg').classList.add('hidden');
+        const box = document.getElementById('opp-choices'); box.innerHTML = '';
+        shuffle(item.options).forEach(function (opt) {
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'choice-card py-4 font-kids text-xl font-bold text-indigo-800';
+          btn.textContent = opt;
+          btn.addEventListener('click', function () {
+            if (locked) return;
+            if (opt === item.opp) {
+              locked = true; btn.classList.add('correct-pick'); score += 15; scoreValEl.textContent = String(score);
+              const m = document.getElementById('opp-done-msg'); m.textContent = '🎉 ' + item.word + ' ↔ ' + item.opp; m.classList.remove('hidden');
+              speakEnglish(item.opp, 'boy'); launchConfetti(); nextBtn.classList.remove('hidden');
+            } else { btn.classList.add('wrong-pick'); setTimeout(function () { btn.classList.remove('wrong-pick'); }, 350); }
+          });
+          box.appendChild(btn);
+        });
+      }
+
+      function renderL8() {
+        const item = order[currentIndex]; document.getElementById('sb-emoji').textContent = item.emoji; document.getElementById('sb-ar').textContent = item.ar;
+        const slots = document.getElementById('sb-slots'); const pool = document.getElementById('sb-pool');
+        slots.innerHTML = ''; pool.innerHTML = ''; document.getElementById('sb-done-msg').classList.add('hidden');
+        let idxW = 0;
+        shuffle(item.words).forEach(function (w) {
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'choice-card px-4 py-2 font-kids text-xl font-bold text-indigo-800'; btn.textContent = w;
+          btn.addEventListener('click', function () {
+            if (locked) return;
+            if (w === item.words[idxW]) {
+              const chip = document.createElement('span'); chip.className = 'px-3 py-1 rounded-xl bg-emerald-100 border-2 border-emerald-400 font-kids text-xl font-bold text-emerald-800'; chip.textContent = w;
+              slots.appendChild(chip); btn.disabled = true; btn.style.opacity = '0.25'; idxW++;
+              if (idxW === item.words.length) {
+                locked = true; score += 25; scoreValEl.textContent = String(score);
+                const full = item.words.join(' ');
+                const m = document.getElementById('sb-done-msg'); m.textContent = '🎉 ' + full; m.classList.remove('hidden');
+                speakEnglish(full, 'boy'); launchConfetti(); nextBtn.classList.remove('hidden');
+              }
+            } else { btn.classList.add('wrong-pick'); setTimeout(function () { btn.classList.remove('wrong-pick'); }, 350); }
+          });
+          pool.appendChild(btn);
+        });
+      }
+
+      function renderL9() {
+        const grid = document.getElementById('dict-grid'); grid.innerHTML = '';
+        WORDS_100.forEach(function (item) {
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'choice-card p-3 flex flex-col items-center gap-1';
+          btn.innerHTML = '<span class="text-4xl">' + item.emoji + '</span><span class="font-kids text-sm font-bold text-indigo-700">' + item.word + '</span><span class="text-xs text-slate-500">' + item.ar + '</span>';
+          btn.addEventListener('click', function () { speakEnglish(item.word, 'girl'); });
+          grid.appendChild(btn);
+        });
+      }
+
+      const traceCanvas = document.getElementById('trace-canvas');
+      const tCtx = traceCanvas.getContext('2d');
+      const maskCanvas = document.createElement('canvas');
+      maskCanvas.width = traceCanvas.width;
+      maskCanvas.height = traceCanvas.height;
+      const mCtx = maskCanvas.getContext('2d');
+
+      // كانفاس منفصل لخط الطفل فقط (بدون الحرف الرمادي الخلفي) لضمان دقة التقييم ومنع التداخل
+      const userCanvas = document.createElement('canvas');
+      userCanvas.width = traceCanvas.width;
+      userCanvas.height = traceCanvas.height;
+      const uCtx = userCanvas.getContext('2d');
+
+      let drawing = false;
+      let strokeCount = 0;
+      let traceCheered = false;
+      let tracePoints = [];
+
+      function buildLetterMask(ch) {
+        mCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+        mCtx.fillStyle = '#ffffff';
+        mCtx.font = 'bold 180px Fredoka, sans-serif';
+        mCtx.textAlign = 'center';
+        mCtx.textBaseline = 'middle';
+        mCtx.fillText(ch, maskCanvas.width / 2, maskCanvas.height / 2 + 8);
+        return mCtx.getImageData(0, 0, maskCanvas.width, maskCanvas.height).data;
+      }
+
+      // قناع أضيق قليلاً للتحقق الصارم من عدم الخروج عن شكل الحرف
+      function buildStrictLetterMask(ch) {
+        mCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+        mCtx.strokeStyle = '#ffffff';
+        mCtx.lineWidth = 18;
+        mCtx.lineJoin = 'round';
+        mCtx.font = 'bold 180px Fredoka, sans-serif';
+        mCtx.textAlign = 'center';
+        mCtx.textBaseline = 'middle';
+        mCtx.strokeText(ch, maskCanvas.width / 2, maskCanvas.height / 2 + 8);
+        mCtx.fillStyle = '#ffffff';
+        mCtx.fillText(ch, maskCanvas.width / 2, maskCanvas.height / 2 + 8);
+        return mCtx.getImageData(0, 0, maskCanvas.width, maskCanvas.height).data;
+      }
+
+      function drawTrace() {
+        const ch = ALPHABET[traceIdx].letter;
+        strokeCount = 0;
+        traceCheered = false;
+        tracePoints = [];
+        document.getElementById('trace-letter-label').textContent = ch;
+        document.getElementById('trace-cheer-msg').textContent = 'اكتب الحرف ' + ch + ' ثم ارفع يدك واضغط «تحقق من الحرف»';
+        document.getElementById('trace-cheer-msg').className = 'text-xs sm:text-sm font-extrabold text-slate-500';
+        tCtx.clearRect(0, 0, traceCanvas.width, traceCanvas.height);
+        uCtx.clearRect(0, 0, userCanvas.width, userCanvas.height);
+        tCtx.fillStyle = '#cbd5e1';
+        tCtx.font = 'bold 180px Fredoka, sans-serif';
+        tCtx.textAlign = 'center';
+        tCtx.textBaseline = 'middle';
+        tCtx.fillText(ch, traceCanvas.width / 2, traceCanvas.height / 2 + 8);
+      }
+
+      function getRegionCoverage(maskData, userData, x0, y0, x1, y1) {
+        let total = 0;
+        let hit = 0;
+        const w = traceCanvas.width;
+        for (let y = Math.max(0, y0); y < Math.min(traceCanvas.height, y1); y++) {
+          for (let x = Math.max(0, x0); x < Math.min(w, x1); x++) {
+            const idx = (y * w + x) * 4;
+            if (maskData[idx + 3] > 80) {
+              total++;
+              if (userData[idx + 3] > 80) hit++;
+            }
+          }
+        }
+        return total > 0 ? hit / total : 1;
+      }
+
+      function evaluateTraceAccuracy() {
+        const ch = ALPHABET[traceIdx].letter;
+        const maskData = buildLetterMask(ch);
+        const strictData = buildStrictLetterMask(ch);
+        const userData = uCtx.getImageData(0, 0, userCanvas.width, userCanvas.height).data;
+
+        let maskTotal = 0;
+        let maskHit = 0;
+        let outsideHit = 0;
+
+        for (let i = 0; i < userData.length; i += 4) {
+          const isMask = maskData[i + 3] > 80;
+          const isStrict = strictData[i + 3] > 80;
+          if (isMask) maskTotal++;
+
+          const isUserStroke = userData[i + 3] > 90;
+          if (isUserStroke) {
+            if (isMask) maskHit++;
+            if (!isStrict) outsideHit++;
+          }
+        }
+
+        const totalUserStroke = maskHit + outsideHit;
+        if (strokeCount < 1 || totalUserStroke < 120 || maskTotal === 0) {
+          return { ok: false, reason: 'ارسم الحرف ' + ch + ' كاملاً أولاً ثم اضغط تحقق.' };
+        }
+
+        const coverage = maskHit / maskTotal;
+        const precision = maskHit / Math.max(1, totalUserStroke);
+        const outsideRatio = outsideHit / Math.max(1, totalUserStroke);
+
+        let minX = traceCanvas.width, maxX = 0, minY = traceCanvas.height, maxY = 0;
+        tracePoints.forEach(function (pt) {
+          if (pt.x < minX) minX = pt.x;
+          if (pt.x > maxX) maxX = pt.x;
+          if (pt.y < minY) minY = pt.y;
+          if (pt.y > maxY) maxY = pt.y;
+        });
+        const spanW = maxX - minX;
+        const spanH = maxY - minY;
+
+        // فحص مناطق الحرف (العلوية، الوسطى، السفلية) لمنع قبول حروف ناقصة مثل F بدلاً من E
+        const w = traceCanvas.width;
+        const h = traceCanvas.height;
+        let extraRegionOk = true;
+        if (ch === 'E') {
+          const topCov = getRegionCoverage(maskData, userData, Math.floor(w * 0.45), Math.floor(h * 0.14), Math.floor(w * 0.80), Math.floor(h * 0.34));
+          const midCov = getRegionCoverage(maskData, userData, Math.floor(w * 0.45), Math.floor(h * 0.42), Math.floor(w * 0.76), Math.floor(h * 0.60));
+          const botCov = getRegionCoverage(maskData, userData, Math.floor(w * 0.45), Math.floor(h * 0.68), Math.floor(w * 0.80), Math.floor(h * 0.90));
+          extraRegionOk = topCov >= 0.35 && midCov >= 0.35 && botCov >= 0.35;
+        } else if (ch === 'F') {
+          const topCov = getRegionCoverage(maskData, userData, Math.floor(w * 0.45), Math.floor(h * 0.14), Math.floor(w * 0.80), Math.floor(h * 0.34));
+          const midCov = getRegionCoverage(maskData, userData, Math.floor(w * 0.45), Math.floor(h * 0.42), Math.floor(w * 0.76), Math.floor(h * 0.60));
+          const botCov = getRegionCoverage(maskData, userData, Math.floor(w * 0.45), Math.floor(h * 0.68), Math.floor(w * 0.80), Math.floor(h * 0.90));
+          extraRegionOk = topCov >= 0.35 && midCov >= 0.30 && botCov <= 0.25;
+        }
+
+        if (
+          coverage >= 0.46 &&
+          precision >= 0.76 &&
+          outsideRatio <= 0.24 &&
+          extraRegionOk &&
+          spanW >= 55 &&
+          spanH >= 75
+        ) {
+          return { ok: true, coverage: Math.round(coverage * 100) };
+        }
+        return {
+          ok: false,
+          reason: 'الكتابة غير مطابقة لحرف ' + ch + ' — تأكد من رسم كل أجزاء الحرف بدقة.'
+        };
+      }
+
+      function getPos(e) {
+        const r = traceCanvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        const scaleX = traceCanvas.width / (r.width || 1);
+        const scaleY = traceCanvas.height / (r.height || 1);
+        return {
+          x: (pt.clientX - r.left) * scaleX,
+          y: (pt.clientY - r.top) * scaleY
+        };
+      }
+
+      traceCanvas.addEventListener('mousedown', function (e) {
+        drawing = true;
+        strokeCount++;
+        const p = getPos(e);
+        tracePoints.push(p);
+        tCtx.beginPath();
+        tCtx.moveTo(p.x, p.y);
+        uCtx.beginPath();
+        uCtx.moveTo(p.x, p.y);
+      });
+      traceCanvas.addEventListener('mousemove', function (e) {
+        if (!drawing) return;
+        const p = getPos(e);
+        tracePoints.push(p);
+        tCtx.strokeStyle = '#6366f1';
+        tCtx.lineWidth = 14;
+        tCtx.lineCap = 'round';
+        tCtx.lineTo(p.x, p.y);
+        tCtx.stroke();
+
+        uCtx.strokeStyle = '#ffffff';
+        uCtx.lineWidth = 14;
+        uCtx.lineCap = 'round';
+        uCtx.lineTo(p.x, p.y);
+        uCtx.stroke();
+      });
+      window.addEventListener('mouseup', function () {
+        if (drawing) {
+          drawing = false;
+        }
+      });
+      traceCanvas.addEventListener('touchstart', function (e) {
+        e.preventDefault();
+        drawing = true;
+        strokeCount++;
+        const p = getPos(e);
+        tracePoints.push(p);
+        tCtx.beginPath();
+        tCtx.moveTo(p.x, p.y);
+        uCtx.beginPath();
+        uCtx.moveTo(p.x, p.y);
+      });
+      traceCanvas.addEventListener('touchmove', function (e) {
+        e.preventDefault();
+        if (!drawing) return;
+        const p = getPos(e);
+        tracePoints.push(p);
+        tCtx.strokeStyle = '#6366f1';
+        tCtx.lineWidth = 14;
+        tCtx.lineCap = 'round';
+        tCtx.lineTo(p.x, p.y);
+        tCtx.stroke();
+
+        uCtx.strokeStyle = '#ffffff';
+        uCtx.lineWidth = 14;
+        uCtx.lineCap = 'round';
+        uCtx.lineTo(p.x, p.y);
+        uCtx.stroke();
+      });
+      traceCanvas.addEventListener('touchend', function () {
+        if (drawing) {
+          drawing = false;
+        }
+      });
+      document.getElementById('trace-clear').addEventListener('click', drawTrace);
+      document.getElementById('trace-prev').addEventListener('click', function () { traceIdx = (traceIdx - 1 + ALPHABET.length) % ALPHABET.length; drawTrace(); });
+      document.getElementById('trace-next').addEventListener('click', function () { traceIdx = (traceIdx + 1) % ALPHABET.length; drawTrace(); });
+      document.getElementById('trace-done-btn').addEventListener('click', function () {
+        if (drawing) return;
+        const ch = ALPHABET[traceIdx].letter;
+        const res = evaluateTraceAccuracy();
+        if (res.ok) {
+          if (!traceCheered) {
+            traceCheered = true;
+            score += 10;
+            scoreValEl.textContent = String(score);
+          }
+          document.getElementById('trace-cheer-msg').className = 'text-xs sm:text-sm font-extrabold text-emerald-600';
+          document.getElementById('trace-cheer-msg').textContent = '🌟 أحسنت! كتابة صحيحة لحرف ' + ch + ' (' + res.coverage + '%)';
+          speakEnglish('Great job! You wrote letter ' + ch, 'boy');
+          launchConfetti();
+        } else {
+          document.getElementById('trace-cheer-msg').className = 'text-xs sm:text-sm font-extrabold text-rose-600';
+          document.getElementById('trace-cheer-msg').textContent = '❌ ' + res.reason;
+          playTone(220, 0.14, 'sawtooth', 0.05);
+        }
+      });
+
+      function renderL11() {
+        const item = order[currentIndex];
+        document.getElementById('math-type-label').textContent = item.type;
+        document.getElementById('math-equation').textContent = item.eq;
+        document.getElementById('math-done-msg').classList.add('hidden');
+        const box = document.getElementById('math-choices'); box.innerHTML = '';
+        speakEnglish(item.spoken, 'girl');
+        shuffle(item.options).forEach(function (opt) {
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'choice-card py-4 font-kids text-2xl font-bold text-indigo-800';
+          btn.textContent = String(opt);
+          btn.addEventListener('click', function () {
+            if (locked) return;
+            if (opt === item.answer) {
+              locked = true; btn.classList.add('correct-pick'); score += 20; scoreValEl.textContent = String(score);
+              const m = document.getElementById('math-done-msg'); m.textContent = '🎉 ' + item.eq.replace('?', String(item.answer)); m.classList.remove('hidden');
+              speakEnglish(item.spoken + ' ' + item.answer, 'boy'); launchConfetti(); nextBtn.classList.remove('hidden');
+            } else { btn.classList.add('wrong-pick'); setTimeout(function () { btn.classList.remove('wrong-pick'); }, 350); }
+          });
+          box.appendChild(btn);
+        });
+      }
+
+      document.getElementById('big-letter-btn').addEventListener('click', function () { if (order[currentIndex]) speakEnglish(order[currentIndex].letter, 'girl'); });
+      document.getElementById('speak-letter-btn').addEventListener('click', function () { if (order[currentIndex]) speakEnglish(order[currentIndex].letter, 'girl'); });
+      document.getElementById('qa-listen-btn').addEventListener('click', function () { speakEnglish('What is this?', 'girl'); });
+      document.getElementById('conv-listen-btn').addEventListener('click', function () { if (order[currentIndex]) speakEnglish(order[currentIndex].q, 'girl'); });
+      document.getElementById('desc-listen-btn').addEventListener('click', function () { if (order[currentIndex]) speakEnglish(order[currentIndex].clue, 'girl'); });
+      document.getElementById('cn-listen-btn').addEventListener('click', function () { if (order[currentIndex]) speakEnglish(order[currentIndex].label, 'girl'); });
+      document.getElementById('math-listen-btn').addEventListener('click', function () { if (order[currentIndex]) speakEnglish(order[currentIndex].spoken, 'girl'); });
+
+      nextBtn.addEventListener('click', function () {
+        currentIndex++;
+        if (currentIndex >= order.length) { currentMode = currentMode < 11 ? currentMode + 1 : 1; startGame(); }
+        else renderRound();
+      });
+
+      levelTabs.forEach(function (b) {
+        b.addEventListener('click', function () { currentMode = Number(b.dataset.level); startGame(); });
+      });
+
+      document.getElementById('restart-btn').addEventListener('click', startGame);
+      soundBtn.addEventListener('click', function () { soundOn = !soundOn; soundBtn.textContent = soundOn ? '🔊' : '🔇'; });
+
+      const modal = document.getElementById('stickers-modal');
+      document.getElementById('stickers-btn').addEventListener('click', function () {
+        const list = document.getElementById('stickers-list'); list.innerHTML = '';
+        STICKERS.forEach(function (st) {
+          const ok = score >= st.min;
+          const d = document.createElement('div');
+          d.className = 'p-3 rounded-2xl border-2 ' + (ok ? 'bg-amber-50 border-amber-400' : 'bg-slate-100 border-slate-200 opacity-60');
+          d.innerHTML = '<div class="text-3xl mb-1">' + st.icon + '</div><div class="font-black text-sm text-indigo-800">' + st.title + '</div><div class="text-xs text-slate-500">' + (ok ? 'مفتوح ✓' : st.min + ' ⭐') + '</div>';
+          list.appendChild(d);
+        });
+        modal.classList.remove('hidden');
+      });
+      document.getElementById('close-stickers-btn').addEventListener('click', function () { modal.classList.add('hidden'); });
+
+      startGame();
+    })();
+  </script>
+</body>
+</html>
